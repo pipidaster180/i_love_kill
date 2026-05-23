@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I LOVE KILL</title>
+    <style>
+        /* Полностью черный, глубокий фон */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            box-sizing: border-box;
+            padding: 20px;
+            cursor: pointer;
+        }
+
+        .main-container {
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* --- ОБЩИЕ СТИЛИ ДЛЯ СЕКЦИЙ --- */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .visible {
+            display: flex !important;
+            opacity: 1 !important;
+            transform: scale(1) !important;
+        }
+
+        /* --- ЭКРАН 1: ЗАГЛАВКА --- */
+        #welcomeScreen {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .team-header {
+            font-size: 5.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 12px;
+            margin: 0 0 25px 0;
+            user-select: none;
+            background: linear-gradient(45deg, #ff007f, #ff66cc, #b30066, #ff00ff, #ff007f);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pinkGlow 5s ease infinite;
+            filter: drop-shadow(0 0 25px rgba(255, 0, 127, 0.85));
+        }
+
+        .team-description {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+            letter-spacing: 2px;
+            line-height: 1.6;
+            margin: 0;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+        }
+
+        .click-hint {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: #444;
+            letter-spacing: 3px;
+            animation: blink 2s infinite;
+        }
+
+        /* --- СТИЛИ ДЛЯ ИНПУТОВ И КНОПОК --- */
+        .label-text {
+            font-size: 1.5rem;
+            color: #ff007f;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+        }
+
+        .custom-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #ff007f;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 1.5rem;
+            text-align: center;
+            outline: none;
+            padding: 10px;
+            width: 350px;
+            letter-spacing: 3px;
+            box-shadow: 0 5px 10px -5px rgba(255, 0, 127, 0.3);
+        }
+
+        .submit-btn {
+            margin-top: 25px;
+            background: transparent;
+            border: 1px solid #ff007f;
+            color: #ff007f;
+            font-family: inherit;
+            padding: 10px 25px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #ff007f;
+            color: #000;
+            box-shadow: 0 0 15px #ff007f;
+        }
+
+        /* --- ЭКРАН 3: ПРОВЕРКА IP --- */
+        .loading-text {
+            font-size: 1.8rem;
+            color: #ff007f;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            animation: pulse 1s infinite alternate;
+        }
+
+        .ip-display {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 15px;
+            letter-spacing: 2px;
+        }
+
+        /* --- ЭКРАН 5: ИНТЕРФЕЙС ЧАТА --- */
+        .chat-interface {
+            width: 100%;
+            max-width: 650px;
+            background: rgba(10, 10, 10, 0.95);
+            border: 1px solid rgba(255, 0, 127, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(255, 0, 127, 0.15);
+            text-align: left;
+        }
+
+        .chat-header {
+            border-bottom: 1px solid rgba(255, 0, 127, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            color: #ff007f;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .chat-messages {
+            height: 350px;
+            overflow-y: auto;
+            border: 1px solid #111;
+            background: #050505;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .chat-input-zone {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-msg-input {
+            flex-grow: 1;
+            background: #0d0d0d;
+            border: 1px solid #333;
+            padding: 12px;
+            color: #fff;
+            font-family: inherit;
+            outline: none;
+        }
+        
+        .chat-msg-input:focus {
+            border-color: #ff007f;
+        }
+
+        /* АНИМАЦИИ */
+        @keyframes pinkGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.8; }
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.98); opacity: 0.8; }
+            100% { transform: scale(1.02); opacity: 1; }
+        }
+    </style>
+</head>
+<body id="bg" onclick="showPasswordScreen()">
+
+    <div class="main-container">
+        
+        <!-- ЭКРАН 1: Заглавка -->
+        <div class="screen" id="welcomeScreen">
+            <h1 class="team-header">I LOVE KILL</h1>
+            <p class="team-description">Мы — команда I LOVE KILL, начинающая команда хакеров.</p>
+            <div class="click-hint">КЛИКНИТЕ ДЛЯ ВХОДА</div>
+        </div>
+
+        <!-- ЭКРАН 2: Ввод пароля -->
+        <div class="screen" id="passwordScreen" onclick="event.stopPropagation()">
+            <label class="label-text" for="passInput">Введите пароль</label>
+            <input type="password" id="passInput" class="custom-input" autocomplete="off" placeholder="••••••••">
+            <button class="submit-btn" onclick="checkPassword()">Далее</button>
+        </div>
+
+        <!-- ЭКРАН 3: Проверка IP -->
+        <div class="screen" id="ipScreen">
+            <div class="loading-text">Проверка IP-адреса...</div>
+            <div class="ip-display" id="userIp">Запрос к удаленному узлу...</div>
+        </div>
+
+        <!-- ЭКРАН 4: Ввод Ника -->
+        <div class="screen" id="nickScreen" onclick="event.stopPropagation()">
+            <label class="label-text" for="nickInput">Создайте ваш Nickname</label>
+            <input type="text" id="nickInput" class="custom-input" autocomplete="off" placeholder="X_HACKER_X" maxlength="15">
+            <button class="submit-btn" onclick="connectToChat()">Войти в чат</button>
+        </div>
+
+        <!-- ЭКРАН 5: Интерфейс самого чата -->
+        <div class="screen" id="chatScreen" onclick="event.stopPropagation()">
+            <div class="chat-interface">
+                <div class="chat-header">
+                    <span>MAIN_SERVER // ACTIVE</span>
+                    <span id="userSessionNick">NICK: NONE</span>
+                </div>
+                <div class="chat-messages" id="chatBox">
+                    <div style="color: #444;">[Система]: Безопасное туннелирование активно. Поиск пакетов...</div>
+                </div>
+                <div class="chat-input-zone">
+                    <input type="text" id="msgInput" class="chat-msg-input" placeholder="Написать сообщение в сеть..." autocomplete="off">
+                    <button class="submit-btn" style="margin:0; padding: 10px 20px;" onclick="sendMessage()">ОТПРАВИТЬ</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let myNickname = "";
+        let socket;
+
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const passwordScreen = document.getElementById('passwordScreen');
+        const ipScreen = document.getElementById('ipScreen');
+        const nickScreen = document.getElementById('nickScreen');
+        const chatScreen = document.getElementById('chatScreen');
+
+        // Клик по заглавке -> переход к паролю
+        function showPasswordScreen() {
+            welcomeScreen.style.opacity = '0';
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                passwordScreen.classList.add('visible');
+                document.getElementById('passInput').focus();
+            }, 800);
+            document.getElementById('bg').style.cursor = 'default';
+            document.getElementById('bg').onclick = null;
+        }
+
+        // Проверка пароля -> переход к проверке IP
+        function checkPassword() {
+            const pass = document.getElementById('passInput').value;
+            if (pass === "i_love_kill") {
+                passwordScreen.classList.remove('visible');
+                setTimeout(() => {
+                    ipScreen.classList.add('visible');
+                    runIpCheck();
+                }, 800);
+            } else {
+                alert("ACCESS DENIED.");
+                document.getElementById('passInput').value = "";
+            }
+        }
+
+        // Парсинг IP и вызов следующего окна
+        function runIpCheck() {
+            fetch('https://api.ipify.org?format=json')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('userIp').innerText = `IP: ${data.ip} // STATUS: CLEAR`;
+                })
+                .catch(() => {
+                    document.getElementById('userIp').innerText = `IP: DETECTED // STATUS: CLEAR`;
+                });
+
+            setTimeout(() => {
+                ipScreen.classList.remove('visible');
+                setTimeout(() => {
+                    nickScreen.classList.add('visible');
+                    document.getElementById('nickInput').focus();
+                }, 800);
+            }, 3000);
+        }
+
+        // Подключение к WebSocket через туннель portmap.host
+        function connectToChat() {
+            const nick = document.getElementById('nickInput').value.trim();
+            if (nick.length < 2) {
+                alert("Ник слишком короткий!");
+                return;
+            }
+            myNickname = nick;
+            document.getElementById('userSessionNick').innerText = `NICK: ${myNickname.toUpperCase()}`;
+
+            nickScreen.classList.remove('visible');
+            setTimeout(() => {
+                chatScreen.classList.add('visible');
+                document.getElementById('msgInput').focus();
+                
+                // ТВОЙ ТУННЕЛЬ: Используем внешний адрес и порт
+                socket = new WebSocket("ws://kilerta-39824.portmap.host:39824");
+
+                // Обработка данных от Python-сервера
+                socket.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    if (data.type === "message") {
+                        const chatBox = document.getElementById('chatBox');
+                        chatBox.innerHTML += `<div><span style="color: #ff007f;">${data.nick}:</span> ${data.text}</div>`;
+                        chatBox.scrollTop = chatBox.scrollHeight;
+                    }
+                };
+
+                socket.onerror = function() {
+                    const chatBox = document.getElementById('chatBox');
+                    chatBox.innerHTML += `<div style="color: red;">[Критический сбой]: Нет соединения с сервером ILK. Убедитесь, что туннель и скрипт запущены.</div>`;
+                };
+            }, 800);
+        }
+
+        // Отправка пакета на бэкенд
+        function sendMessage() {
+            const msgInput = document.getElementById('msgInput');
+            const text = msgInput.value.trim();
+            if(!text) return;
+
+            if(socket && socket.readyState === WebSocket.OPEN) {
+                const payload = {
+                    nick: myNickname,
+                    message: text
+                };
+                socket.send(JSON.stringify(payload));
+            } else {
+                alert("Ошибка передачи: Потеряно соединение с сокетом!");
+            }
+            msgInput.value = "";
+        }
+
+        // Слушатели Enter
+        document.getElementById('passInput').addEventListener('keypress', e => { if(e.key === 'Enter') checkPassword(); });
+        document.getElementById('nickInput').addEventListener('keypress', e => { if(e.key === 'Enter') connectToChat(); });
+        document.getElementById('msgInput').addEventListener('keypress', e => { if(e.key === 'Enter') sendMessage(); });
+    </script>
+</body>
+</html>
